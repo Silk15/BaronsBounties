@@ -34,7 +34,6 @@ namespace BaronsBounties.Bounties
         public string bountyNoteIconAddress = "Bas.Ui.SkillTree.Icons[Fireball]";
         public Color bountyNoteColor;
         
-        
         [Dropdown(nameof(GetAllCargoCollectionID))]
         public string cargoCollectionId;
         

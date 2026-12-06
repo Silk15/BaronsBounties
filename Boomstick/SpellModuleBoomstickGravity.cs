@@ -1,9 +1,10 @@
 using ThunderRoad;
+using ThunderRoad.Skill.Spell;
 using UnityEngine;
 
 namespace BaronsBounties
 {
-    public class BoomstickGravity : BoomstickSpell
+    public class SpellModuleBoomstickGravity : SpellModuleBoomstick<SpellCastGravity>
     {
         public float radius = 6;
         public float force = 160f;
@@ -14,9 +15,9 @@ namespace BaronsBounties
         public StatusData statusData;
         public EffectData impactEffectData;
 
-        public override void Load()
+        public override void OnCatalogRefresh()
         {
-            base.Load();
+            base.OnCatalogRefresh();
             statusData = Catalog.GetData<StatusData>(statusId);
             impactEffectData = Catalog.GetData<EffectData>(impactEffectId);
         }

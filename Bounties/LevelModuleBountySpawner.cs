@@ -129,6 +129,8 @@ namespace BaronsBounties.Bounties
                         lastSpawnIndex++;
                         item.DisallowDespawn = true;
                         item.OnGrabEvent += OnGrab;
+                        foreach (MeshFilter meshFilter in item.GetComponentsInChildren<MeshFilter>())
+                            Extensions.DrawMesh(meshFilter, Color.blue);
 
                         if (!levelBountyContent.previousPositions.ContainsKey(item.data.id))
                         {

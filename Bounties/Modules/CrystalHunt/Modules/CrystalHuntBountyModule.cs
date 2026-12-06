@@ -28,12 +28,18 @@ namespace BaronsBounties.Bounties.CrystalHunt.Modules
 
         [NonSerialized]
         private CrystalHuntFactionTierBalance outpostFactionTierBalance;
-        
+
+        [NonSerialized]
+        private CrystalHuntDungeonLootMultiplierBalance tierLengthLootMultipliers;
+
         public override IEnumerator OnLoadCoroutine()
         {
             yield return base.OnLoadCoroutine();
             GameModeManager.Instance.currentGameMode.TryGetModule(out crystalHuntLevelInstancesModule);
             saveData = GameModeManager.Instance.currentGameMode.GetGameModeSaveData() as CrystalHuntSaveData;
+
+            if (!string.IsNullOrEmpty(crystalHuntLevelInstancesModule.dungeonLootMultiplierBalanceAddress))
+                yield return Catalog.LoadAssetCoroutine<CrystalHuntDungeonLootMultiplierBalance>(crystalHuntLevelInstancesModule.dungeonLootMultiplierBalanceAddress, balance => tierLengthLootMultipliers = balance, "Crystal Hunt Bounty Module");
 
             if (!string.IsNullOrEmpty(crystalHuntLevelInstancesModule.dungeonLengthBalanceAddress))
                 yield return Catalog.LoadAssetCoroutine<CrystalHuntDungeonLengthBalance>(crystalHuntLevelInstancesModule.dungeonLengthBalanceAddress, balance => dungeonLengthBalance = balance, "Crystal Hunt Bounty Module");
@@ -71,7 +77,6 @@ namespace BaronsBounties.Bounties.CrystalHunt.Modules
                     int factionTier = Mathf.Clamp(saveData.levelProgression + Random.Range(1, 3), 0, 4);
                     int dungeonLength = dungeonLengthBalance.GetDungeonLength(saveData.levelProgression);
 
-                    CrystalHuntDungeonLootMultiplierBalance tierLengthLootMultipliers = crystalHuntLevelInstancesModule.GetField("tierLengthLootMultipliers") as CrystalHuntDungeonLootMultiplierBalance;
                     CrystalHuntDungeonEndRewardBalance.EndRewardLootMultiplier endRewardLootMultiplier = endRewardLootMultipliers.GetEndRewardLootMultiplier(levelBountyData.lootType);
                     float multiplierChance = tierLengthLootMultipliers.GetLootMultiplierChance(factionTier, dungeonLength);
                     List<(string, Color)> rewardTierIcons = new()
@@ -84,21 +89,19 @@ namespace BaronsBounties.Bounties.CrystalHunt.Modules
                     crystalHuntLevelBountyContent.tierLengthLootMultiplier = multiplierChance;
                     crystalHuntLevelBountyContent.endRewardLootMultiplier = endRewardLootMultiplier;
                     crystalHuntLevelBountyContent.levelType = CrystalHuntLevelInstanceData.CrystalHuntLevelType.Dungeon;
-                    crystalHuntLevelBountyContent.randomNearest = levelBountyData.randomNearest;
                     crystalHuntLevelBountyContent.levelId = levelBountyData.bountyLevelId;
-                    crystalHuntLevelBountyContent.mapLocationIndex = levelBountyData.MapLocation;
                     crystalHuntLevelBountyContent.seed = Random.Range(int.MinValue, int.MaxValue);
                     crystalHuntLevelBountyContent.dungeonLength = dungeonLength;
                     crystalHuntLevelBountyContent.factionTier = factionTier;
 
                     crystalHuntLevelBountyContent.lootConfigDataId = GetLootConfigId(crystalHuntLevelInstancesModule.outpostLootConfigs, factionTier);
                     crystalHuntLevelBountyContent.enemyConfigDataId = GetEnemyConfigId(crystalHuntLevelInstancesModule.outpostEnemyConfigs, factionTier);
-                    
+
                     this.bountyContent.Add(bountyContent);
                     CreateLevelInstance(crystalHuntLevelBountyContent, true);
                     break;
             }
-            
+
             BountySaveData.BountySave save = BountySaveData.instance.GetSave(Player.characterData.ID);
             save.activeBounties.Add(bountyContent);
             save.startedBounty = true;
@@ -127,7 +130,7 @@ namespace BaronsBounties.Bounties.CrystalHunt.Modules
             }
             else
             {
-                foreach (CrystalHuntLevelBountyContent sandboxLevelBountyContent in bountyContent.OfType<CrystalHuntLevelBountyContent>()) 
+                foreach (CrystalHuntLevelBountyContent sandboxLevelBountyContent in bountyContent.OfType<CrystalHuntLevelBountyContent>())
                     crystalHuntLevelInstancesModule.LevelInstances.Add(sandboxLevelBountyContent.LevelInstance);
                 Debug.Log(string.Join(", ", crystalHuntLevelInstancesModule.LevelInstances.Select(l => l.levelDataId + $" {l.instanceData.mapLocationIndex}")));
             }
@@ -142,11 +145,11 @@ namespace BaronsBounties.Bounties.CrystalHunt.Modules
             levelInstanceData.endRewardLootMultiplier = crystalHuntLevelBountyContent.endRewardLootMultiplier;
             levelInstanceData.lootType = crystalHuntLevelBountyContent.LevelBountyData.lootType;
             levelInstanceData.levelType = crystalHuntLevelBountyContent.levelType;
-            
+
             GameManager.local.StartCoroutine(CloneLevelData(crystalHuntLevelBountyContent.LevelBountyData, levelData =>
             {
                 LevelInstance levelInstance = new(levelData, levelData.GetMode(), levelInstanceData);
- 
+
                 crystalHuntLevelBountyContent.LevelData = levelData;
                 crystalHuntLevelBountyContent.LevelInstance = levelInstance;
                 crystalHuntLevelInstancesModule.LevelInstances.Add(levelInstance);
@@ -156,7 +159,7 @@ namespace BaronsBounties.Bounties.CrystalHunt.Modules
         }
 
         protected void Build() => crystalHuntLevelInstancesModule.BuildLevelInstances();
-        
+
         private string GetEnemyConfigId(CrystalHuntLevelInstancesModule.EnemyConfigTiers configTiers, int factionTier)
         {
             List<string> tier = configTiers.GetTier(factionTier);
@@ -170,11 +173,12 @@ namespace BaronsBounties.Bounties.CrystalHunt.Modules
             if (!tier.IsNullOrEmpty()) return tier[UnityEngine.Random.Range(0, tier.Count)];
             return null;
         }
-        
+
         public virtual int GetDungeonLength(LevelData levelData)
         {
             foreach (OptionBase option in levelData.GetMode("CrystalHunt").availableOptions)
-                if (option is Option lengthOption && lengthOption.name == "DungeonLength") return UnityEngine.Random.Range(lengthOption.minValue, lengthOption.maxValue);
+                if (option is Option lengthOption && lengthOption.name == "DungeonLength")
+                    return UnityEngine.Random.Range(lengthOption.minValue, lengthOption.maxValue);
             return 1;
         }
         #endif

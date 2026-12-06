@@ -1,24 +1,19 @@
 using System;
-using Newtonsoft.Json;
 using ThunderRoad;
 
 namespace BaronsBounties
 {
-    [Serializable]
-    public class BoomstickSpell
+    public abstract class SpellModuleBoomstick : SpellModule
     {
         public string spellId;
         public string primedEffectId;
-
-        [NonSerialized]
-        public SpellCastCharge spellCastCharge;
         
         [NonSerialized]
         public EffectData primedEffectData;
         
-        public virtual void Load()
+        public override void OnCatalogRefresh()
         {
-            spellCastCharge = Catalog.GetData<SpellCastCharge>(spellId);
+            base.OnCatalogRefresh();
             primedEffectData = Catalog.GetData<EffectData>(primedEffectId);
         }
 
@@ -30,6 +25,17 @@ namespace BaronsBounties
         public virtual void Detonate(ItemModuleBoomstick.Boomstick boomstick)
         {
             
+        }
+    }
+
+    public abstract class SpellModuleBoomstick<T> : SpellModuleBoomstick where T : SpellCastCharge
+    {
+        public T spellCastCharge;
+
+        public override void OnCatalogRefresh()
+        {
+            base.OnCatalogRefresh();
+            spellCastCharge = Catalog.GetData<T>(spellId);
         }
     }
 }

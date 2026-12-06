@@ -5,16 +5,14 @@ using UnityEngine;
 
 namespace BaronsBounties
 {
-    public class BoomstickLightning : BoomstickSpell
+    public class SpellModuleBoomstickLightning : SpellModuleBoomstick<SpellCastLightning>
     {
-        public SpellCastLightning spellCastLightning;
         public SkillThunderbolt skillThunderbolt;
         public float radius = 6f;
 
-        public override void Load()
+        public override void OnCatalogRefresh()
         {
-            base.Load();
-            spellCastLightning = spellCastCharge as SpellCastLightning;
+            base.OnCatalogRefresh();
             skillThunderbolt = Catalog.GetData<SkillThunderbolt>("Thunderbolt");
         }
 
@@ -27,11 +25,11 @@ namespace BaronsBounties
 
             foreach (ThunderEntity thunderEntity in ThunderEntity.InRadius(boomstick.pierce.transform.position, radius, Filter.AllButPlayer))
             {
-                spellCastLightning.PlayBolt(boomstick.pierce.transform, thunderEntity.ClosestPoint(boomstick.pierce.transform.position));
+                spellCastCharge.PlayBolt(boomstick.pierce.transform, thunderEntity.ClosestPoint(boomstick.pierce.transform.position));
                 switch (thunderEntity)
                 {
                     case Item item when item.colliderGroups[0].modifier.imbueType != ColliderGroupData.ImbueType.None && item != boomstick.item:
-                        item.colliderGroups[0].imbue.Transfer(spellCastLightning, Random.Range(4f, 24f));
+                        item.colliderGroups[0].imbue.Transfer(spellCastCharge, Random.Range(4f, 24f));
                         item.AddExplosionForce(70f, item.transform.position, radius, 0.5f, ForceMode.Impulse);
                         break;
                     
@@ -41,7 +39,7 @@ namespace BaronsBounties
                         {
                             creature.AddExplosionForce(100f, boomstick.transform.position, radius, 0.1f, ForceMode.Impulse);
                             creature.TryPush(Creature.PushType.Magic, (creature.ragdoll.targetPart.transform.position - boomstick.pierce.transform.position).normalized, 1);
-                            creature.Inflict(spellCastLightning.electrocuteStatusData, this, Random.Range(0f, 5));
+                            creature.Inflict(spellCastCharge.electrocuteStatusData, this, Random.Range(0f, 5));
                         }
 
                         break;

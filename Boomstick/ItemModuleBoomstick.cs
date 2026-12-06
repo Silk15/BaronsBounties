@@ -8,14 +8,11 @@ namespace BaronsBounties
 {
     public class ItemModuleBoomstick : ItemModule
     {
-        public List<BoomstickSpell> spells = new();
-        public BoomstickSpell defaultSpell = new();
         public float energyDrainOnDetonate = 150f;
         
         public override void OnItemLoaded(Item item)
         {
             base.OnItemLoaded(item);
-            foreach (BoomstickSpell spell in spells) spell.Load();
             item.gameObject.GetOrAddComponent<Boomstick>().Init(item, this);
         }
 
@@ -74,25 +71,27 @@ namespace BaronsBounties
                 item.Haptic(1f);
                 isPrimed = true;
                 primeEffectData.Spawn(crystal.transform).Play();
-                
-                BoomstickSpell spellData = itemModuleBoomstick.spells.FirstOrDefault(s => s.spellId == lastSpell.id) ?? itemModuleBoomstick.defaultSpell;
-                try
-                {
-                    spellData.Prime(this);
-                    isPrimed = true;
-                    
-                    if (spellData.primedEffectData != null)
-                    {
-                        primedEffect = spellData.primedEffectData.Spawn(crystal.transform);
-                        primedEffect.Play();
-                    }
 
-                    pierce.OnPenetrateEvent -= OnPenetrateEvent;
-                    pierce.OnPenetrateEvent += OnPenetrateEvent;
-                }
-                catch (Exception e)
+                if (lastSpell.TryGetSpellModule(out SpellModuleBoomstick spellModuleBoomstick))
                 {
-                    Debug.LogException(e);
+                    try
+                    {
+                        spellModuleBoomstick.Prime(this);
+                        isPrimed = true;
+
+                        if (spellModuleBoomstick.primedEffectData != null)
+                        {
+                            primedEffect = spellModuleBoomstick.primedEffectData.Spawn(crystal.transform);
+                            primedEffect.Play();
+                        }
+
+                        pierce.OnPenetrateEvent -= OnPenetrateEvent;
+                        pierce.OnPenetrateEvent += OnPenetrateEvent;
+                    }
+                    catch (Exception e)
+                    {
+                        Debug.LogException(e);
+                    }
                 }
             }
 
@@ -115,15 +114,17 @@ namespace BaronsBounties
                     crystal.imbue.ConsumeInstant(itemModuleBoomstick.energyDrainOnDetonate);
                     pierce.OnPenetrateEvent -= OnPenetrateEvent;
                 }
-                
-                BoomstickSpell spellData = itemModuleBoomstick.spells.FirstOrDefault(s => s.spellId == lastSpell.id) ?? itemModuleBoomstick.defaultSpell;
-                try
+
+                if (lastSpell.TryGetSpellModule(out SpellModuleBoomstick spellModuleBoomstick))
                 {
-                    spellData.Detonate(this);
-                }
-                catch (Exception e)
-                {
-                    Debug.LogException(e);
+                    try
+                    {
+                        spellModuleBoomstick.Detonate(this);
+                    }
+                    catch (Exception e)
+                    {
+                        Debug.LogException(e);
+                    }
                 }
             }
 
@@ -148,8 +149,11 @@ namespace BaronsBounties
                 {
                     if (i < imbueStage && chargeEffects[i] == null)
                     {
-                        chargeEffects[i] = lastSpell.musketChargeEffectData.Spawn(chargeTargets[i].transform);
-                        chargeEffects[i].Play();
+                        if (lastSpell.TryGetSpellModule(out SpellModuleMusket spellModuleMusket))
+                        {
+                            chargeEffects[i] = spellModuleMusket.musketChargeEffectData.Spawn(chargeTargets[i].transform);
+                            chargeEffects[i].Play();
+                        }
 
                         item.Haptic(0.33f * imbueStage);
 

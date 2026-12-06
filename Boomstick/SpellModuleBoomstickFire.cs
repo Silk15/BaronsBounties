@@ -5,17 +5,15 @@ using UnityEngine;
 
 namespace BaronsBounties
 {
-    public class BoomstickFire : BoomstickSpell
+    public class SpellModuleBoomstickFire : SpellModuleBoomstick<SpellCastProjectile>
     {
         public EffectData impactEffectData;
-        public SpellCastProjectile spellCastProjectile;
         public float maxSpreadAngle = 10f;
         public string impactEffectId;
-        
-        public override void Load()
+
+        public override void OnCatalogRefresh()
         {
-            base.Load();
-            spellCastProjectile = spellCastCharge as SpellCastProjectile;
+            base.OnCatalogRefresh();
             impactEffectData = Catalog.GetData<EffectData>(impactEffectId);
         }
 
@@ -35,7 +33,7 @@ namespace BaronsBounties
 
         public void FireProjectile(Vector3 position, Vector3 direction, Item ignoredItem = null)
         {
-            spellCastProjectile.ShootFireSpark(spellCastProjectile.imbueHitProjectileEffectData, position, direction, true, onSpawnEvent: projectile =>
+            spellCastCharge.ShootFireSpark(spellCastCharge.imbueHitProjectileEffectData, position, direction, true, onSpawnEvent: projectile =>
             {
                 projectile.guidance = GuidanceMode.NonGuided;
                 projectile.guidanceFunc = null;

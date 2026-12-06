@@ -84,11 +84,11 @@
         </Reference>
     </ItemGroup>
     <ItemGroup>
-        <Compile Include="Boomstick\BoomstickFire.cs" />
-        <Compile Include="Boomstick\BoomstickGravity.cs" />
-        <Compile Include="Boomstick\BoomstickLightning.cs" />
-        <Compile Include="Boomstick\BoomstickSpell.cs" />
+        <Compile Include="Boomstick\SpellModuleBoomstickFire.cs" />
+        <Compile Include="Boomstick\SpellModuleBoomstickGravity.cs" />
+        <Compile Include="Boomstick\SpellModuleBoomstickLightning.cs" />
         <Compile Include="Boomstick\ItemModuleBoomstick.cs" />
+        <Compile Include="Boomstick\SpellModuleBoomstick.cs" />
         <Compile Include="Bounties\BountyBoard.cs" />
         <Compile Include="Bounties\BountyContent.cs" />
         <Compile Include="Bounties\BountyData.cs" />

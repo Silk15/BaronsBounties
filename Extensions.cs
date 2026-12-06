@@ -6,6 +6,7 @@ using System.Linq;
 using System.Reflection;
 using System.Text;
 using ThunderRoad;
+using ThunderRoad.DebugViz;
 using UnityEngine;
 using UnityEngine.VFX;
 using Random = UnityEngine.Random;
@@ -13,6 +14,14 @@ using Random = UnityEngine.Random;
 public static class Extensions
 {
     public static Dictionary<EffectInstance, List<ParticleSystem>> particleSystemCache = new();
+
+    public static string DrawMesh(MeshFilter meshFilter, Color color)
+    {
+        var worldPoints = meshFilter.mesh.vertices.Select(v => meshFilter.transform.TransformPoint(v)).ToArray();
+        Viz.Lines(Guid.NewGuid()).SetPoints(worldPoints).Color(color).Show();
+
+        return "";
+    }
     
     public static void AlignAndPlaceItem(this ItemSpawner itemSpawner, Item item, System.Random randomGen = null)
     {
